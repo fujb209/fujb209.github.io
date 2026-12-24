@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fujb209 Repo</title>
+<style>
+  :root { --bg:#f2f2f7; --card:#fff; --text:#111; --sub:#666; --accent:#0a6cff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1c1c1e; --text:#f5f5f7; --sub:#a1a1a6; --accent:#3b8bff; } }
+  body { margin:0; padding:24px 16px; background:var(--bg); color:var(--text); font:16px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width:640px; margin:0 auto; }
+  h1 { margin:0 0 4px; font-size:28px; }
+  .sub { color:var(--sub); }
+  .card { background:var(--card); border-radius:16px; padding:16px; margin:12px 0; overflow-wrap:anywhere; }
+  a.btn { display:inline-block; margin:8px 8px 0 0; padding:9px 16px; border-radius:99px; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>fujb209 Repo</h1>
+  <div class="sub">Tweak cho iPhone jailbreak</div>
+  <div class="card">
+    Địa chỉ nguồn: <b id="url"></b><br>
+    <a class="btn" id="sileo">Thêm vào Sileo</a>
+    <a class="btn" id="zebra">Thêm vào Zebra</a>
+  </div>
+  <div id="list" class="sub">Đang tải danh sách…</div>
+</main>
+<script>
+  const base = location.href.split(/[?#]/)[0].replace(/index\.html$/, '').replace(/\/?$/, '/');
+  document.getElementById('url').textContent = base;
+  document.getElementById('sileo').href = 'sileo://source/' + base;
+  document.getElementById('zebra').href = 'zbra://sources/add/' + base;
+  const kinds = { 'iphoneos-arm': 'Rootful', 'iphoneos-arm64': 'Rootless', 'iphoneos-arm64e': 'RootHide' };
+  const list = document.getElementById('list');
+  function add(parent, tag, text, cls) {
+    const el = document.createElement(tag); el.textContent = text; if (cls) el.className = cls; parent.appendChild(el); return el;
+  }
+  fetch('Packages', { cache: 'no-store' }).then(r => r.ok ? r.text() : Promise.reject()).then(text => {
+    const all = text.split(/\n\s*\n/).filter(s => s.trim()).map(block => {
+      const p = {};
+      block.split('\n').forEach(line => { const m = line.match(/^([\w-]+):\s*(.*)$/); if (m) p[m[1]] = m[2]; });
+      return p;
+    });
+    list.textContent = all.length ? '' : 'Chưa có gói nào.';
+    list.className = '';
+    all.forEach(p => {
+      const card = add(list, 'div', '', 'card');
+      add(card, 'b', (p.Name || p.Package) + ' ' + p.Version);
+      add(card, 'div', p.Description || '', 'sub');
+      const a = add(card, 'a', 'Tải ' + (kinds[p.Architecture] || p.Architecture), 'btn');
+      a.href = p.Filename;
+    });
+  }).catch(() => { list.textContent = 'Không tải được danh sách.'; });
+</script>
+</body>
+</html>
