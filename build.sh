@@ -6,7 +6,26 @@ mkdir -p _site/debs
 cp index.html _site/
 find debs -maxdepth 1 -name '*.deb' -exec cp {} _site/debs/ \;
 cd _site
-dpkg-scanpackages -m debs > Packages
+dpkg-scanpackages -m debs > Packages.tmp
+# Chia danh mục theo tên tác giả (dòng Author trong gói), không phải sửa file .deb.
+# Author có một trong các tên dưới đây -> "Tweak của tôi", còn lại -> "Tweak khác".
+TEN_CUA_TOI='sleeper2009|fujb'
+awk -v ten="$TEN_CUA_TOI" '
+  function xuat(  i, muc, co) {
+    muc = (tolower(tacgia) ~ ten) ? "Tweak của tôi" : "Tweak khác"
+    for (i = 1; i <= n; i++) {
+      if (dong[i] ~ /^Section:/) { dong[i] = "Section: " muc; co = 1 }
+      print dong[i]
+    }
+    if (n && !co) print "Section: " muc
+    n = 0; tacgia = ""
+  }
+  /^$/ { xuat(); print; next }
+  /^Author:/ { tacgia = $0 }
+  { dong[++n] = $0 }
+  END { xuat() }
+' Packages.tmp > Packages
+rm Packages.tmp
 gzip -9 -k -n Packages
 bzip2 -9 -k Packages
 xz -9 -k Packages

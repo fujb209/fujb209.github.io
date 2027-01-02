@@ -10,6 +10,7 @@
   body { margin:0; padding:24px 16px; background:var(--bg); color:var(--text); font:16px/1.5 -apple-system, system-ui, sans-serif; }
   main { max-width:640px; margin:0 auto; }
   h1 { margin:0 0 4px; font-size:28px; }
+  h2 { margin:28px 0 4px; font-size:20px; }
   .sub { color:var(--sub); }
   .card { background:var(--card); border-radius:16px; padding:16px; margin:12px 0; overflow-wrap:anywhere; }
   a.btn { display:inline-block; margin:8px 8px 0 0; padding:9px 16px; border-radius:99px; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; }
@@ -44,12 +45,18 @@
     });
     list.textContent = all.length ? '' : 'Chưa có gói nào.';
     list.className = '';
-    all.forEach(p => {
-      const card = add(list, 'div', '', 'card');
-      add(card, 'b', (p.Name || p.Package) + ' ' + p.Version);
-      add(card, 'div', p.Description || '', 'sub');
-      const a = add(card, 'a', 'Tải ' + (kinds[p.Architecture] || p.Architecture), 'btn');
-      a.href = p.Filename;
+    const mine = 'Tweak của tôi';
+    const groups = [...new Set(all.map(p => p.Section))].sort((a, b) => (b === mine) - (a === mine));
+    groups.forEach(group => {
+      add(list, 'h2', group);
+      all.filter(p => p.Section === group).forEach(p => {
+        const card = add(list, 'div', '', 'card');
+        add(card, 'b', (p.Name || p.Package) + ' ' + p.Version);
+        add(card, 'div', p.Description || '', 'sub');
+        if (group !== mine && p.Author) add(card, 'div', 'Tác giả: ' + p.Author, 'sub');
+        const a = add(card, 'a', 'Tải ' + (kinds[p.Architecture] || p.Architecture), 'btn');
+        a.href = p.Filename;
+      });
     });
   }).catch(() => { list.textContent = 'Không tải được danh sách.'; });
 </script>
